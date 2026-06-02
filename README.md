@@ -40,7 +40,7 @@ Each game is designed to be embedded via `<iframe>`. Paste this wherever you wan
 ```html
 <!-- Game 1: Immune Defense Recruiter -->
 <iframe
-  src="https://AmineZCS.github.io/lillubdub-games/game1-defense-force-recruiter.html"
+  src="https://AmineZCS.github.io/lillubdub-org-games/game1-defense-force-recruiter.html"
   width="100%"
   height="680px"
   frameborder="0"
@@ -52,7 +52,7 @@ Each game is designed to be embedded via `<iframe>`. Paste this wherever you wan
 ```html
 <!-- Game 2: Build a Cell -->
 <iframe
-  src="https://AmineZCS.github.io/lillubdub-games/game2-build-a-cell.html"
+  src="https://AmineZCS.github.io/lillubdub-org-games/game2-build-a-cell.html"
   width="100%"
   height="700px"
   frameborder="0"
