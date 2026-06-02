@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biology Games | Lil Lub-Dub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:      #FAF8F2;
+      --white:      #FFFFFF;
+      --red:        #C53023;
+      --coral:      #E34234;
+      --soft-coral: #D04A3C;
+      --charcoal:   #4A5568;
+      --slate:      #718096;
+      --sky:        #E2F0FE;
+      --amber:      #FFA05E;
+      --border:     #E8E2D9;
+      --shadow-sm:  0 2px 8px rgba(74,85,104,0.08);
+      --shadow-md:  0 8px 24px rgba(74,85,104,0.13);
+      --shadow-lg:  0 16px 48px rgba(74,85,104,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background-image: radial-gradient(circle, rgba(197,48,35,0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .brand-heart {
+      width: 30px; height: 30px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(197,48,35,0.28);
+    }
+
+    .brand-name {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--red);
+      letter-spacing: -0.3px;
+    }
+
+    .nav-pill {
+      font-family: 'Nunito', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--slate);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 4px 12px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 56px 24px 40px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--soft-coral);
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(30px, 5.5vw, 50px);
+      color: var(--red);
+      letter-spacing: -0.5px;
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--slate);
+      line-height: 1.7;
+    }
+
+    /* ── GAME GRID ── */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
+
+    /* ── GAME CARD ── */
+    .game-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-banner {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-banner-1 {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    }
+
+    .card-banner-2 {
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    }
+
+    .card-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(197,48,35,0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .banner-emoji {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      font-family: 'Nunito', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      color: var(--slate);
+    }
+
+    .card-body {
+      padding: 22px 22px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-topic {
+      font-family: 'Nunito', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--soft-coral);
+      margin-bottom: 7px;
+    }
+
+    .card-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--charcoal);
+      letter-spacing: -0.3px;
+      margin-bottom: 9px;
+      line-height: 1.2;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--slate);
+      line-height: 1.65;
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .meta-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      color: var(--charcoal);
+    }
+
+    .btn-play {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 9999px;
+      padding: 13px 28px;
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.13s, box-shadow 0.13s, background 0.13s;
+      box-shadow: 0 4px 16px rgba(197,48,35,0.28);
+    }
+
+    .btn-play:hover {
+      background: var(--coral);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(197,48,35,0.36);
+    }
+
+    /* ── GAME OVERLAY ── */
+    .game-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      flex-direction: column;
+      background: var(--cream);
+    }
+
+    .game-overlay.active { display: flex; }
+
+    .overlay-bar {
+      height: 50px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 9999px;
+      padding: 5px 14px 5px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: border-color 0.13s, background 0.13s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--coral);
+      background: var(--cream);
+    }
+
+    .overlay-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--charcoal);
+      flex: 1;
+    }
+
+    .overlay-brand {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .overlay-iframe {
+      flex: 1;
+      border: none;
+      width: 100%;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--slate);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    footer a { color: var(--red); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-card { animation: fadeUp 0.4s ease both; }
+    .game-card:nth-child(2) { animation-delay: 0.1s; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="brand" href="#">
+    <div class="brand-heart">💗</div>
+    <span class="brand-name">Lil Lub-Dub</span>
+  </a>
+  <span class="nav-pill">Biology Games</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-kicker">Interactive Learning</span>
+  <h1>Play &amp; Learn Biology</h1>
+  <p class="hero-sub">Hand-crafted games that make biology stick. Drag, drop, and discover how your body works.</p>
+</div>
+
+<!-- GAME CARDS -->
+<div class="game-grid">
+
+  <div class="game-card">
+    <div class="card-banner card-banner-1">
+      <span class="banner-emoji">🛡️</span>
+      <span class="card-tag">Immune System</span>
+    </div>
+    <div class="card-body">
+      <div class="card-topic">Game 1</div>
+      <div class="card-title">Immune Defense Recruiter</div>
+      <p class="card-desc">
+        Deploy immune cells and organs to the right command bases.
+        Can you tell a B-Cell from a Macrophage? Each correct match reveals a surprising fact.
+      </p>
+      <div class="card-meta">
+        <span class="meta-tag">8 units</span>
+        <span class="meta-tag">Drag &amp; drop</span>
+        <span class="meta-tag">Fun facts</span>
+      </div>
+      <button class="btn-play" onclick="openGame('game1-defense-force-recruiter.html', 'Immune Defense Recruiter')">
+        ▶ Play Now
+      </button>
+    </div>
+  </div>
+
+  <div class="game-card">
+    <div class="card-banner card-banner-2">
+      <span class="banner-emoji">🧬</span>
+      <span class="card-tag">Cell Biology</span>
+    </div>
+    <div class="card-body">
+      <div class="card-topic">Game 2</div>
+      <div class="card-title">Build a Cell</div>
+      <p class="card-desc">
+        Assemble a living cell from scratch by placing each organelle in its home.
+        Choose Easy (shape hints) or Hard (names only) before you start.
+      </p>
+      <div class="card-meta">
+        <span class="meta-tag">8 organelles</span>
+        <span class="meta-tag">Easy &amp; Hard mode</span>
+        <span class="meta-tag">Animations</span>
+      </div>
+      <button class="btn-play" onclick="openGame('game2-build-a-cell.html', 'Build a Cell')">
+        ▶ Play Now
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Made for <a href="https://lillubdub.org" target="_blank">Lil Lub-Dub</a> &nbsp;·&nbsp;
+  All games are free to embed via <code>&lt;iframe&gt;</code> &nbsp;·&nbsp;
+  <a href="https://github.com/YOUR_USERNAME/lillubdub-games" target="_blank">GitHub</a>
+</footer>
+
+<!-- GAME OVERLAY -->
+<div class="game-overlay" id="game-overlay">
+  <div class="overlay-bar">
+    <button class="btn-back" onclick="closeGame()">
+      ← Back to Games
+    </button>
+    <span class="overlay-title" id="overlay-title"></span>
+    <span class="overlay-brand">
+      <span style="width:18px;height:18px;background:var(--red);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;">💗</span>
+      Lil Lub-Dub
+    </span>
+  </div>
+  <iframe
+    class="overlay-iframe"
+    id="game-iframe"
+    src=""
+    title="Biology Game"
+    allowfullscreen>
+  </iframe>
+</div>
+
+<script>
+  function openGame(file, title) {
+    const overlay = document.getElementById('game-overlay');
+    const iframe  = document.getElementById('game-iframe');
+    const label   = document.getElementById('overlay-title');
+    iframe.src    = file;
+    label.textContent = title;
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeGame() {
+    const overlay = document.getElementById('game-overlay');
+    const iframe  = document.getElementById('game-iframe');
+    overlay.classList.remove('active');
+    iframe.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeGame();
+  });
+</script>
+</body>
+</html>

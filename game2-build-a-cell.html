@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build a Cell | Lil Lub-Dub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:      #FAF8F2;
+      --white:      #FFFFFF;
+      --red:        #C53023;
+      --coral:      #E34234;
+      --soft-coral: #D04A3C;
+      --charcoal:   #4A5568;
+      --slate:      #718096;
+      --sky:        #E2F0FE;
+      --amber:      #FFA05E;
+      --border:     #E8E2D9;
+      --green:      #2D7D52;
+      --green-bg:   #EBF5EF;
+      --red-bg:     #FEF0EE;
+      --ghost:      #B8AFA2;
+      --shadow-sm:  0 2px 8px rgba(74,85,104,0.08);
+      --shadow-md:  0 6px 20px rgba(74,85,104,0.13);
+      --shadow-lg:  0 12px 36px rgba(74,85,104,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background-image: radial-gradient(circle, rgba(197,48,35,0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ── DIFFICULTY OVERLAY ── */
+    .diff-overlay {
+      position: fixed; inset: 0;
+      background: rgba(250,248,242,0.98);
+      z-index: 20000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .diff-overlay.hidden { display: none; }
+
+    .diff-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px 32px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .diff-kicker {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--soft-coral);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .diff-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 4vw, 32px);
+      color: var(--red);
+      letter-spacing: -0.4px;
+      margin-bottom: 7px;
+    }
+
+    .diff-sub {
+      color: var(--slate);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .diff-buttons { display: flex; flex-direction: column; gap: 11px; }
+
+    .diff-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--cream);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+
+    .diff-btn.easy { border-left: 5px solid #3B82F6; }
+    .diff-btn.hard { border-left: 5px solid var(--red); }
+
+    .diff-btn.easy:hover { border-color: #3B82F6; background: #EFF6FF; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .diff-btn.hard:hover { border-color: var(--red); background: var(--red-bg); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .diff-btn-icon { font-size: 28px; flex-shrink: 0; }
+
+    .diff-btn-name {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--charcoal);
+    }
+
+    .diff-btn-desc {
+      font-size: 12.5px;
+      color: var(--slate);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 28px 20px 14px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--soft-coral);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 5vw, 44px);
+      color: var(--red);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      color: var(--slate);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 9999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid;
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .diff-badge:hover { opacity: 0.75; }
+    .diff-badge.easy { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+    .diff-badge.hard { background: var(--red-bg); border-color: #FCA5A5; color: var(--red); }
+
+    /* ── SCORE ROW ── */
+    .score-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 9999px;
+      padding: 5px 14px 5px 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sp-icon {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+    }
+
+    .sp-icon.g { background: var(--green-bg); }
+    .sp-icon.b { background: var(--sky); }
+    .sp-icon.r { background: var(--red-bg); }
+
+    .sp-val { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 16px; }
+    .sp-val.g { color: var(--green); }
+    .sp-val.b { color: #2563EB; }
+    .sp-val.r { color: var(--coral); }
+    .sp-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--slate); }
+
+    .progress-wrap { padding: 6px 24px 12px; max-width: 420px; margin: 0 auto; }
+    .progress-track { height: 5px; background: var(--border); border-radius: 9999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--amber));
+      border-radius: 9999px;
+      width: 0%;
+      transition: width 0.55s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── GAME LAYOUT ── */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      padding: 0 16px 32px;
+      max-width: 1080px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── SHELF ── */
+    .shelf-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--border); margin-bottom: 10px;
+    }
+
+    .organelle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .o-card {
+      --cc: #aaa;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--cc);
+      border-radius: 12px;
+      padding: 12px 8px 10px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.22s;
+      position: relative;
+      min-height: 72px;
+    }
+
+    .o-card:hover:not(.placed) {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md), 0 0 0 2px var(--cc);
+    }
+
+    .o-card.selected {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: var(--shadow-md), 0 0 0 3px var(--cc);
+    }
+
+    .o-card.placed {
+      opacity: 0.18;
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .o-card.placed .placed-mark { display: flex; }
+
+    .placed-mark {
+      display: none;
+      position: absolute; inset: 0;
+      align-items: center; justify-content: center;
+      font-size: 22px;
+      background: rgba(45,125,82,0.08);
+      border-radius: 10px;
+    }
+
+    .o-icon { width: 50px; height: 50px; flex-shrink: 0; }
+
+    .o-card.float-in { animation: floatIn 0.28s ease both; }
+
+    /* ── CELL CANVAS ── */
+    .cell-canvas {
+      position: relative;
+      width: min(100%, calc(64vh * 1.25));
+      aspect-ratio: 5/4;
+      margin: 0 auto;
+    }
+
+    .cell-bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+    }
+
+    /* ── DROP ZONES ── */
+    .drop-zone {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 4px 4px;
+      border: 1.5px dashed rgba(168,158,145,0.4);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+
+    .drop-zone:hover:not(.matched) {
+      border-color: var(--coral);
+      background: rgba(197,48,35,0.04);
+      border-style: solid;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--coral);
+      border-style: solid;
+      background: rgba(197,48,35,0.07);
+      transform: scale(1.05);
+    }
+
+    .drop-zone.matched {
+      border-style: solid;
+      cursor: default;
+      padding: 3px;
+    }
+
+    /* Ghost shape SVG (easy mode) */
+    .zone-ghost {
+      flex: 1;
+      width: 90%;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    /* Zone label */
+    .zone-label {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: clamp(6px, 1.15vw, 11px);
+      color: var(--slate);
+      text-align: center;
+      line-height: 1.15;
+      padding: 0 2px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* Hard mode: hide ghost shapes */
+    body.mode-hard .zone-ghost { display: none !important; }
+
+    /* Placed organelle SVG */
+    .zone-placed {
+      display: none;
+      width: 88%;
+      height: 88%;
+    }
+
+    .drop-zone.matched .zone-ghost  { display: none; }
+    .drop-zone.matched .zone-label  { display: none; }
+    .drop-zone.matched .zone-placed { display: block; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}18%{transform:translateX(-8px)}36%{transform:translateX(8px)}
+      54%{transform:translateX(-5px)}72%{transform:translateX(5px)}
+    }
+    @keyframes popIn {
+      0%{transform:scale(0);opacity:0}55%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}
+    }
+    @keyframes floatIn {
+      from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes nucleolusP { 0%,100%{transform:scale(1)}50%{transform:scale(1.14)} }
+    @keyframes mitoGlow   { 0%,100%{filter:drop-shadow(0 0 2px #F59E0B)}50%{filter:drop-shadow(0 0 11px #F59E0B)} }
+    @keyframes erWave     { 0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)} }
+    @keyframes golgiVes   { 0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)} }
+    @keyframes lysoThrob  { 0%,100%{transform:scale(1)}50%{transform:scale(1.07)} }
+    @keyframes riboJump   { 0%,88%,100%{transform:translateY(0)}94%{transform:translateY(-5px)} }
+    @keyframes vacBreathe { 0%,100%{transform:scale(1)}50%{transform:scale(1.04)} }
+    @keyframes centroSpin { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }
+    @keyframes cellAlive  { 0%,100%{filter:drop-shadow(0 0 0px transparent)}50%{filter:drop-shadow(0 0 20px rgba(245,158,11,0.38))} }
+
+    .drop-zone.shake { animation: shake 0.42s ease; border-color: var(--coral) !important; border-style: solid !important; }
+
+    .drop-zone.matched .zone-placed { animation: popIn 0.46s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    .idle-nucleus    { animation: nucleolusP 2.8s ease-in-out infinite; }
+    .idle-mito       { animation: mitoGlow   2.4s ease-in-out infinite; }
+    .idle-er         { animation: erWave     3s   ease-in-out infinite; }
+    .idle-golgi      { animation: golgiVes   2.2s ease-in-out infinite; }
+    .idle-lyso       { animation: lysoThrob  1.8s ease-in-out infinite; }
+    .idle-ribo       { animation: riboJump   2.5s ease-in-out infinite; }
+    .idle-vacuole    { animation: vacBreathe 3.5s ease-in-out infinite; }
+    .idle-centrosome .spin-part { animation: centroSpin 6s linear infinite; transform-origin: 25px 30px; }
+    .cell-alive #cell-main-membrane { animation: cellAlive 3.2s ease-in-out infinite; }
+
+    /* ── GHOST CARD (drag visual) ── */
+    .ghost-card {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.85;
+      transform: rotate(3deg) scale(0.9);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 18px; left: 50%;
+      transform: translateX(-50%) translateY(160px);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--green);
+      border-radius: 13px;
+      padding: 14px 48px 14px 17px;
+      max-width: 410px;
+      width: calc(100vw - 32px);
+      z-index: 8000;
+      transition: transform 0.38s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .toast-hdr { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .toast-lbl { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 11px; color: var(--green); letter-spacing: 0.5px; }
+    .toast-body { font-size: 12.5px; line-height: 1.7; color: var(--charcoal); }
+    .toast-close {
+      position: absolute; top: 10px; right: 11px;
+      background: none; border: none; color: var(--slate);
+      cursor: pointer; font-size: 13px; padding: 4px 5px;
+      border-radius: 5px; opacity: 0.45; line-height: 1;
+    }
+    .toast-close:hover { opacity: 1; background: var(--cream); }
+
+    /* ── END SCREEN ── */
+    .end-screen {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(250,248,242,0.97);
+      z-index: 10000;
+      align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+      padding: 24px;
+    }
+
+    .end-screen.show { display: flex; }
+
+    .end-icon {
+      width: 72px; height: 72px;
+      background: var(--red); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 18px;
+      box-shadow: 0 8px 28px rgba(197,48,35,0.28);
+    }
+
+    .end-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      font-size: clamp(26px,5vw,42px);
+      color: var(--red); letter-spacing: -0.4px; margin-bottom: 4px;
+    }
+
+    .end-sub {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--slate); margin-bottom: 24px;
+    }
+
+    .end-stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+
+    .end-stat {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 12px 20px; min-width: 100px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .esv { font-family:'Baloo 2',sans-serif; font-size:32px; font-weight:800; color:var(--red); }
+    .esl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--slate); margin-top:2px; }
+
+    .end-rank { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:17px; color:var(--charcoal); margin-bottom:8px; }
+    .end-msg  { font-size:13.5px; line-height:1.72; color:var(--slate); max-width:400px; margin-bottom:22px; }
+
+    .btn-restart {
+      background: var(--red); color: var(--white);
+      border: none; border-radius: 9999px;
+      padding: 12px 32px;
+      font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(197,48,35,0.3);
+      transition: transform 0.13s, box-shadow 0.13s;
+    }
+
+    .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(197,48,35,0.38); }
+  </style>
+</head>
+<body>
+
+<!-- ── DIFFICULTY OVERLAY ── -->
+<div class="diff-overlay" id="diff-overlay">
+  <div class="diff-card">
+    <span class="diff-kicker">Cell Biology</span>
+    <h2 class="diff-title">Choose Your Challenge</h2>
+    <p class="diff-sub">Match each organelle to its home inside the cell.</p>
+    <div class="diff-buttons">
+      <button class="diff-btn easy" onclick="startGame('easy')">
+        <div class="diff-btn-icon">🔷</div>
+        <div>
+          <div class="diff-btn-name">Easy</div>
+          <div class="diff-btn-desc">Ghost shapes guide you — match the outlines to the cards</div>
+        </div>
+      </button>
+      <button class="diff-btn hard" onclick="startGame('hard')">
+        <div class="diff-btn-icon">🔺</div>
+        <div>
+          <div class="diff-btn-name">Hard</div>
+          <div class="diff-btn-desc">Names only — remember the shapes yourself</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <span class="hero-kicker">Interactive Game</span>
+  <h1>Build a Cell</h1>
+  <p class="hero-sub">Drag each organelle into its home. Place them all to bring the cell to life.</p>
+  <span class="diff-badge easy hidden" id="diff-badge" onclick="showDiffPicker()"></span>
+  <div class="score-row">
+    <div class="score-pill">
+      <div class="sp-icon g">✓</div>
+      <span class="sp-val g" id="sc-placed">0</span>
+      <span class="sp-lbl">Placed</span>
+    </div>
+    <div class="score-pill">
+      <div class="sp-icon b">○</div>
+      <span class="sp-val b" id="sc-left">8</span>
+      <span class="sp-lbl">Left</span>
+    </div>
+    <div class="score-pill">
+      <div class="sp-icon r">✗</div>
+      <span class="sp-val r" id="sc-err">0</span>
+      <span class="sp-lbl">Mistakes</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="prog"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GAME ── -->
+<div class="game-layout">
+  <div>
+    <div class="shelf-label">Your organelles</div>
+    <div class="organelle-grid" id="o-grid"></div>
+  </div>
+  <div>
+    <div class="cell-canvas" id="cell-canvas">
+
+      <!-- Cell membrane background -->
+      <svg class="cell-bg" viewBox="0 0 600 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cg" cx="42%" cy="46%" r="62%">
+            <stop offset="0%" stop-color="#FFFCF0"/>
+            <stop offset="70%" stop-color="#FEF3C7"/>
+            <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.6"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="300" cy="242" rx="256" ry="206" fill="url(#cg)"/>
+        <g opacity="0.2" stroke="#D4A848" stroke-width="1.5" fill="none">
+          <path d="M105 195 C200 215 285 202 385 232 C445 252 495 242 544 257"/>
+          <path d="M82 315 C182 282 272 295 372 272 C442 257 502 278 552 268"/>
+          <path d="M122 392 C212 357 322 372 422 352 C482 340 522 352 557 337"/>
+          <path d="M88 248 C162 268 232 258 312 278 C372 292 418 312 462 297"/>
+          <path d="M150 165 C230 182 310 170 390 188 C460 204 510 192 560 205"/>
+        </g>
+        <ellipse cx="300" cy="242" rx="253" ry="203" fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.5"/>
+        <ellipse id="cell-main-membrane" cx="300" cy="242" rx="258" ry="208" fill="none" stroke="#F59E0B" stroke-width="4.5" opacity="0.88"/>
+        <g id="phos-heads"></g>
+      </svg>
+
+      <!-- ── NUCLEUS ZONE (30%,34%, 24%×27%) ── -->
+      <div class="drop-zone" id="zone-nucleus" style="left:28%;top:33%;width:25%;height:27%">
+        <svg class="zone-ghost" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="50" rx="42" ry="38" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="2" stroke-dasharray="5 3"/>
+          <ellipse cx="50" cy="50" rx="35" ry="31" fill="none" stroke="#B8AFA2" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+          <circle cx="44" cy="44" r="9" fill="rgba(0,0,0,0.03)" stroke="#B8AFA2" stroke-width="1" opacity="0.5"/>
+        </svg>
+        <div class="zone-label">Nucleus</div>
+        <svg class="zone-placed" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── MITOCHONDRIA ZONE (60%,19%, 18%×13%) ── -->
+      <div class="drop-zone" id="zone-mitochondria" style="left:60%;top:19%;width:19%;height:14%">
+        <svg class="zone-ghost" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="35" rx="54" ry="28" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="M22 35 C22 22 30 16 30 35 C30 50 22 50 22 35" fill="none" stroke="#B8AFA2" stroke-width="1.2" opacity="0.5"/>
+          <path d="M50 35 C50 21 58 15 58 35 C58 51 50 51 50 35" fill="none" stroke="#B8AFA2" stroke-width="1.2" opacity="0.5"/>
+          <path d="M78 35 C78 22 86 17 86 35 C86 50 78 50 78 35" fill="none" stroke="#B8AFA2" stroke-width="1.2" opacity="0.5"/>
+        </svg>
+        <div class="zone-label">Mitochondria</div>
+        <svg class="zone-placed" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── ER ZONE (55%,30%, 15%×14%) ── -->
+      <div class="drop-zone" id="zone-er" style="left:55%;top:30%;width:15%;height:14%">
+        <svg class="zone-ghost" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 16 C18 6 28 26 38 16 C48 6 58 26 68 16 C78 6 90 20 96 16" stroke="#B8AFA2" stroke-width="2.2" stroke-linecap="round" fill="none" stroke-dasharray="4 3"/>
+          <path d="M8 36 C18 26 28 46 38 36 C48 26 58 46 68 36 C78 26 90 40 96 36" stroke="#B8AFA2" stroke-width="2.2" stroke-linecap="round" fill="none" stroke-dasharray="4 3"/>
+          <path d="M8 56 C18 46 28 63 38 56 C48 49 62 63 72 56" stroke="#B8AFA2" stroke-width="2.2" stroke-linecap="round" fill="none" stroke-dasharray="4 3"/>
+        </svg>
+        <div class="zone-label">Endoplasmic<br>Reticulum</div>
+        <svg class="zone-placed" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── RIBOSOME ZONE (47%,13%, 11%×12%) ── -->
+      <div class="drop-zone" id="zone-ribosome" style="left:47%;top:12%;width:11%;height:13%">
+        <svg class="zone-ghost" viewBox="0 0 50 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="21" cy="19" rx="17" ry="13" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <ellipse cx="33" cy="24" rx="13" ry="9" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="1.5" stroke-dasharray="4 3"/>
+        </svg>
+        <div class="zone-label">Ribosome</div>
+        <svg class="zone-placed" viewBox="0 0 50 40" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── GOLGI ZONE (57%,49%, 14%×14%) ── -->
+      <div class="drop-zone" id="zone-golgi" style="left:57%;top:49%;width:14%;height:15%">
+        <svg class="zone-ghost" viewBox="0 0 100 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 10 Q50 1 84 10"   stroke="#B8AFA2" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M13 22 Q50 13 87 22"  stroke="#B8AFA2" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M12 34 Q50 25 88 34"  stroke="#B8AFA2" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M13 46 Q50 37 87 46"  stroke="#B8AFA2" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M15 58 Q50 49 85 58"  stroke="#B8AFA2" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="zone-label">Golgi<br>Apparatus</div>
+        <svg class="zone-placed" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── VACUOLE ZONE (63%,64%, 16%×17%) ── -->
+      <div class="drop-zone" id="zone-vacuole" style="left:63%;top:63%;width:16%;height:17%">
+        <svg class="zone-ghost" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 7 C58 5 73 19 75 38 C77 57 63 73 44 75 C25 77 7 63 5 44 C3 25 17 9 36 7 C37.3 6.8 38.7 6.8 40 7Z" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="2" stroke-dasharray="5 3"/>
+        </svg>
+        <div class="zone-label">Vacuole</div>
+        <svg class="zone-placed" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── LYSOSOME ZONE (19%,62%, 11%×13%) ── -->
+      <div class="drop-zone" id="zone-lysosome" style="left:19%;top:62%;width:11%;height:13%">
+        <svg class="zone-ghost" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="30" cy="30" r="26" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="2" stroke-dasharray="5 3"/>
+        </svg>
+        <div class="zone-label">Lysosome</div>
+        <svg class="zone-placed" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- ── CENTROSOME ZONE (23%,19%, 14%×14%) ── -->
+      <div class="drop-zone" id="zone-centrosome" style="left:23%;top:18%;width:14%;height:15%">
+        <svg class="zone-ghost" viewBox="0 0 70 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="20" width="32" height="20" rx="5" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="54" cy="28" r="12" fill="rgba(0,0,0,0.025)" stroke="#B8AFA2" stroke-width="1.8" stroke-dasharray="4 3"/>
+        </svg>
+        <div class="zone-label">Centrosome</div>
+        <svg class="zone-placed" viewBox="0 0 70 60" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-hdr">
+    <span style="font-size:15px">🔬</span>
+    <span class="toast-lbl">Did you know?</span>
+  </div>
+  <div class="toast-body" id="toast-body"></div>
+  <button class="toast-close" onclick="dismissToast()">✕</button>
+</div>
+
+<!-- END SCREEN -->
+<div class="end-screen" id="end-screen">
+  <div class="end-icon" id="end-icon">🧬</div>
+  <div class="end-title">Cell Complete!</div>
+  <div class="end-sub">All organelles deployed</div>
+  <div class="end-stats">
+    <div class="end-stat"><div class="esv" id="e-placed">0</div><div class="esl">Correct</div></div>
+    <div class="end-stat"><div class="esv" id="e-err">0</div><div class="esl">Mistakes</div></div>
+    <div class="end-stat"><div class="esv" id="e-acc">—</div><div class="esl">Accuracy</div></div>
+  </div>
+  <div class="end-rank" id="e-rank"></div>
+  <div class="end-msg"  id="e-msg"></div>
+  <button class="btn-restart" onclick="showDiffPicker()">Play Again →</button>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const UNITS = [
+  {
+    id: 'nucleus', zoneId: 'zone-nucleus',
+    name: 'Nucleus', color: '#4F46E5', idleClass: 'idle-nucleus',
+    fact: 'The nucleus contains about 2 metres of DNA, coiled and packed into a space just 6 micrometres across — thinner than a human hair.',
+    cardSVG: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="50" rx="42" ry="38" fill="#EEF2FF" stroke="#4338CA" stroke-width="2.5"/>
+      <ellipse cx="50" cy="50" rx="36" ry="32" fill="none" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <circle cx="50" cy="8" r="3.5" fill="#4338CA"/><circle cx="79" cy="21" r="3.5" fill="#4338CA"/>
+      <circle cx="90" cy="50" r="3.5" fill="#4338CA"/><circle cx="79" cy="79" r="3.5" fill="#4338CA"/>
+      <circle cx="50" cy="92" r="3.5" fill="#4338CA"/><circle cx="21" cy="79" r="3.5" fill="#4338CA"/>
+      <circle cx="10" cy="50" r="3.5" fill="#4338CA"/><circle cx="21" cy="21" r="3.5" fill="#4338CA"/>
+      <circle cx="43" cy="43" r="11" fill="#818CF8" opacity="0.65"/>
+      <path d="M57 35 Q64 29 70 38 Q74 46 67 51" stroke="#A5B4FC" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M56 57 Q50 64 58 70 Q65 74 70 66" stroke="#A5B4FC" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M34 60 Q27 56 29 64 Q32 72 41 69" stroke="#A5B4FC" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>`,
+    placedContent: `
+      <ellipse cx="50" cy="50" rx="42" ry="38" fill="#EEF2FF" stroke="#4338CA" stroke-width="2.5"/>
+      <ellipse cx="50" cy="50" rx="36" ry="32" fill="none" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <circle cx="50" cy="8" r="3.5" fill="#4338CA"/><circle cx="79" cy="21" r="3.5" fill="#4338CA"/>
+      <circle cx="90" cy="50" r="3.5" fill="#4338CA"/><circle cx="79" cy="79" r="3.5" fill="#4338CA"/>
+      <circle cx="50" cy="92" r="3.5" fill="#4338CA"/><circle cx="21" cy="79" r="3.5" fill="#4338CA"/>
+      <circle cx="10" cy="50" r="3.5" fill="#4338CA"/><circle cx="21" cy="21" r="3.5" fill="#4338CA"/>
+      <circle cx="43" cy="43" r="11" fill="#818CF8" opacity="0.65"/>
+      <path d="M57 35 Q64 29 70 38 Q74 46 67 51" stroke="#A5B4FC" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M56 57 Q50 64 58 70 Q65 74 70 66" stroke="#A5B4FC" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    placedViewBox: '0 0 100 100'
+  },
+  {
+    id: 'mitochondria', zoneId: 'zone-mitochondria',
+    name: 'Mitochondria', color: '#F59E0B', idleClass: 'idle-mito',
+    fact: 'Mitochondria have their own DNA and are believed to have once been free-living bacteria, absorbed by cells over 1.5 billion years ago.',
+    cardSVG: `<svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="35" rx="54" ry="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+      <ellipse cx="60" cy="35" rx="46" ry="21" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+      <path d="M22 35 C22 22 30 16 30 35 C30 50 22 50 22 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M43 35 C43 20 51 14 51 35 C51 52 43 52 43 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M64 35 C64 22 72 16 72 35 C72 50 64 50 64 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M84 35 C84 23 91 18 91 35 C91 50 84 50 84 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+    </svg>`,
+    placedContent: `
+      <ellipse cx="60" cy="35" rx="54" ry="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+      <ellipse cx="60" cy="35" rx="46" ry="21" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+      <path d="M22 35 C22 22 30 16 30 35 C30 50 22 50 22 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M43 35 C43 20 51 14 51 35 C51 52 43 52 43 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M64 35 C64 22 72 16 72 35 C72 50 64 50 64 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M84 35 C84 23 91 18 91 35 C91 50 84 50 84 35" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>`,
+    placedViewBox: '0 0 120 70'
+  },
+  {
+    id: 'er', zoneId: 'zone-er',
+    name: 'Endoplasmic\nReticulum', color: '#0D9488', idleClass: 'idle-er',
+    fact: 'If you unfolded the endoplasmic reticulum of a single liver cell, it could cover an area the size of a football field.',
+    cardSVG: `<svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 18 C18 8 28 28 38 18 C48 8 58 28 68 18 C78 8 90 22 96 18" stroke="#0D9488" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 33 C18 23 28 43 38 33 C48 23 58 43 68 33 C78 23 90 37 96 33" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 48 C18 38 28 58 38 48 C48 38 58 58 68 48 C78 38 90 52 96 48" stroke="#0D9488" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 63 C18 53 28 70 38 63 C48 56 58 70 68 63" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <line x1="38" y1="18" x2="38" y2="63" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.6"/>
+      <line x1="68" y1="18" x2="68" y2="63" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.6"/>
+      <circle cx="14" cy="17" r="2.8" fill="#F87171"/><circle cx="21" cy="25" r="2.8" fill="#F87171"/>
+      <circle cx="48" cy="25" r="2.8" fill="#F87171"/><circle cx="79" cy="17" r="2.8" fill="#F87171"/>
+      <circle cx="88" cy="25" r="2.8" fill="#F87171"/>
+    </svg>`,
+    placedContent: `
+      <path d="M8 18 C18 8 28 28 38 18 C48 8 58 28 68 18 C78 8 90 22 96 18" stroke="#0D9488" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 33 C18 23 28 43 38 33 C48 23 58 43 68 33 C78 23 90 37 96 33" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 48 C18 38 28 58 38 48 C48 38 58 58 68 48 C78 38 90 52 96 48" stroke="#0D9488" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M8 63 C18 53 28 70 38 63 C48 56 58 70 68 63" stroke="#0F766E" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <circle cx="14" cy="17" r="2.8" fill="#F87171"/><circle cx="21" cy="25" r="2.8" fill="#F87171"/>
+      <circle cx="48" cy="25" r="2.8" fill="#F87171"/><circle cx="79" cy="17" r="2.8" fill="#F87171"/>`,
+    placedViewBox: '0 0 100 80'
+  },
+  {
+    id: 'ribosome', zoneId: 'zone-ribosome',
+    name: 'Ribosome', color: '#EF4444', idleClass: 'idle-ribo',
+    fact: 'A single cell can contain millions of ribosomes. They translate genetic code into protein at a rate of about 20 amino acids per second.',
+    cardSVG: `<svg viewBox="0 0 50 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="21" cy="19" rx="17" ry="13" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+      <ellipse cx="33" cy="24" rx="13" ry="9" fill="#FECACA" stroke="#DC2626" stroke-width="1.5"/>
+      <line x1="12" y1="23" x2="47" y2="23" stroke="#F87171" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.7"/>
+    </svg>`,
+    placedContent: `
+      <ellipse cx="21" cy="19" rx="17" ry="13" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+      <ellipse cx="33" cy="24" rx="13" ry="9" fill="#FECACA" stroke="#DC2626" stroke-width="1.5"/>
+      <line x1="12" y1="23" x2="47" y2="23" stroke="#F87171" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.7"/>`,
+    placedViewBox: '0 0 50 40'
+  },
+  {
+    id: 'golgi', zoneId: 'zone-golgi',
+    name: 'Golgi\nApparatus', color: '#8B5CF6', idleClass: 'idle-golgi',
+    fact: 'The Golgi apparatus was discovered in 1898. Scientists initially thought it was a staining artifact — they couldn\'t believe such a structure could exist.',
+    cardSVG: `<svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 16 Q50 6 82 16" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M15 28 Q50 18 85 28" stroke="#7C3AED" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M14 40 Q50 30 86 40" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M15 52 Q50 42 85 52" stroke="#7C3AED" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M17 64 Q50 54 83 64" stroke="#8B5CF6" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <circle cx="90" cy="18" r="7" fill="#C4B5FD" stroke="#8B5CF6" stroke-width="1.5"/>
+      <circle cx="94" cy="33" r="5" fill="#C4B5FD" stroke="#8B5CF6" stroke-width="1.5"/>
+      <circle cx="10" cy="52" r="6.5" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.5"/>
+    </svg>`,
+    placedContent: `
+      <path d="M18 16 Q50 6 82 16" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M15 28 Q50 18 85 28" stroke="#7C3AED" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M14 40 Q50 30 86 40" stroke="#8B5CF6" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M15 52 Q50 42 85 52" stroke="#7C3AED" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <path d="M17 64 Q50 54 83 64" stroke="#8B5CF6" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <circle cx="90" cy="18" r="7" fill="#C4B5FD" stroke="#8B5CF6" stroke-width="1.5"/>
+      <circle cx="10" cy="52" r="6.5" fill="#DDD6FE" stroke="#7C3AED" stroke-width="1.5"/>`,
+    placedViewBox: '0 0 100 80'
+  },
+  {
+    id: 'lysosome', zoneId: 'zone-lysosome',
+    name: 'Lysosome', color: '#CA8A04', idleClass: 'idle-lyso',
+    fact: 'Lysosomes are sometimes called the cell\'s "suicide bags". If their membrane ruptures, the digestive enzymes inside can dissolve the entire cell.',
+    cardSVG: `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="30" cy="30" r="26" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+      <circle cx="22" cy="24" r="6.5" fill="#FDE047" opacity="0.6"/>
+      <circle cx="36" cy="21" r="5" fill="#FDE047" opacity="0.6"/>
+      <circle cx="28" cy="36" r="7" fill="#FDE047" opacity="0.55"/>
+      <circle cx="40" cy="35" r="4.5" fill="#FDE047" opacity="0.6"/>
+    </svg>`,
+    placedContent: `
+      <circle cx="30" cy="30" r="26" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2.5"/>
+      <circle cx="22" cy="24" r="6.5" fill="#FDE047" opacity="0.6"/>
+      <circle cx="36" cy="21" r="5" fill="#FDE047" opacity="0.6"/>
+      <circle cx="28" cy="36" r="7" fill="#FDE047" opacity="0.55"/>
+      <circle cx="40" cy="35" r="4.5" fill="#FDE047" opacity="0.6"/>`,
+    placedViewBox: '0 0 60 60'
+  },
+  {
+    id: 'vacuole', zoneId: 'zone-vacuole',
+    name: 'Vacuole', color: '#3B82F6', idleClass: 'idle-vacuole',
+    fact: 'In plant cells, the central vacuole can occupy up to 90% of total cell volume, pushing the nucleus and all other organelles to a thin layer at the edge.',
+    cardSVG: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 7 C58 5 73 19 75 38 C77 57 63 73 44 75 C25 77 7 63 5 44 C3 25 17 9 36 7 C37.3 6.8 38.7 6.8 40 7Z" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5"/>
+      <path d="M18 42 C24 37 32 46 40 41 C48 36 56 46 63 41" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 52 C22 47 30 56 38 51 C46 46 54 56 63 51" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="29" cy="57" r="3.5" fill="#BFDBFE" opacity="0.65"/>
+      <circle cx="50" cy="60" r="3" fill="#BFDBFE" opacity="0.65"/>
+    </svg>`,
+    placedContent: `
+      <path d="M40 7 C58 5 73 19 75 38 C77 57 63 73 44 75 C25 77 7 63 5 44 C3 25 17 9 36 7 C37.3 6.8 38.7 6.8 40 7Z" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.5"/>
+      <path d="M18 42 C24 37 32 46 40 41 C48 36 56 46 63 41" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 52 C22 47 30 56 38 51 C46 46 54 56 63 51" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="29" cy="57" r="3.5" fill="#BFDBFE" opacity="0.65"/>`,
+    placedViewBox: '0 0 80 80'
+  },
+  {
+    id: 'centrosome', zoneId: 'zone-centrosome',
+    name: 'Centrosome', color: '#EC4899', idleClass: 'idle-centrosome',
+    fact: 'The centrosome organizes the "mitotic spindle" — the molecular machinery that physically pulls chromosomes apart during cell division.',
+    cardSVG: `<svg viewBox="0 0 70 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="20" width="34" height="20" rx="5" fill="#FCE7F3" stroke="#EC4899" stroke-width="2"/>
+      <line x1="15" y1="20" x2="15" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+      <line x1="22" y1="20" x2="22" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+      <line x1="29" y1="20" x2="29" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+      <line x1="36" y1="20" x2="36" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+      <circle cx="54" cy="28" r="12" fill="#FCE7F3" stroke="#EC4899" stroke-width="2"/>
+      <circle cx="54" cy="28" r="5.5" fill="none" stroke="#F9A8D4" stroke-width="1.5"/>
+      <circle cx="54" cy="28" r="2" fill="#EC4899" opacity="0.5"/>
+    </svg>`,
+    placedContent: `
+      <g class="spin-part">
+        <rect x="8" y="20" width="34" height="20" rx="5" fill="#FCE7F3" stroke="#EC4899" stroke-width="2"/>
+        <line x1="15" y1="20" x2="15" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+        <line x1="22" y1="20" x2="22" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+        <line x1="29" y1="20" x2="29" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+        <line x1="36" y1="20" x2="36" y2="40" stroke="#F9A8D4" stroke-width="1.5"/>
+      </g>
+      <circle cx="54" cy="28" r="12" fill="#FCE7F3" stroke="#EC4899" stroke-width="2"/>
+      <circle cx="54" cy="28" r="5.5" fill="none" stroke="#F9A8D4" stroke-width="1.5"/>
+      <circle cx="54" cy="28" r="2" fill="#EC4899" opacity="0.5"/>`,
+    placedViewBox: '0 0 70 60'
+  }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  placed:      new Set(),
+  mistakes:    0,
+  selected:    null,
+  difficulty:  null,
+  displayOrder: []
+};
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function $id(id) { return document.getElementById(id); }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+function playTone(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const tone = (f,t,d,w='sine',v=0.25) => {
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=w; o.frequency.value=f;
+      g.gain.setValueAtTime(v,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+d);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+d);
+    };
+    if (type==='correct')  { tone(440,0,0.12); tone(660,0.1,0.24); }
+    if (type==='wrong')    { tone(280,0,0.1,'sawtooth',0.14); tone(210,0.1,0.2,'sawtooth',0.11); }
+    if (type==='complete') { [440,550,660,880,1100].forEach((f,i)=>tone(f,i*0.13,0.22+i*0.04)); }
+  } catch(_) {}
+}
+
+// ─── PARTICLES ───────────────────────────────────────────────────────────────
+function burst(x, y, color) {
+  for (let i=0; i<11; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `position:fixed;width:7px;height:7px;border-radius:50%;background:${color};
+      left:${x-3.5}px;top:${y-3.5}px;pointer-events:none;z-index:9999;`;
+    document.body.appendChild(el);
+    const a = (i/11)*Math.PI*2 + Math.random()*0.3;
+    const d = 48 + Math.random()*36;
+    el.animate(
+      [{transform:'translate(0,0) scale(1)',opacity:1},
+       {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}],
+      {duration:560, easing:'cubic-bezier(0,0.9,0.57,1)', fill:'forwards'}
+    ).onfinish = () => el.remove();
+  }
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer = null;
+
+function showToast(text) {
+  $id('toast-body').textContent = text;
+  $id('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(dismissToast, 13000);
+}
+
+function dismissToast() {
+  $id('toast').classList.remove('show');
+  clearTimeout(toastTimer);
+}
+
+// ─── SCORES ──────────────────────────────────────────────────────────────────
+function updateScores() {
+  const n = state.placed.size;
+  $id('sc-placed').textContent = n;
+  $id('sc-left').textContent   = UNITS.length - n;
+  $id('sc-err').textContent    = state.mistakes;
+  $id('prog').style.width      = (n / UNITS.length * 100) + '%';
+}
+
+// ─── PHOSPHOLIPID HEADS ──────────────────────────────────────────────────────
+function renderPhospholipidHeads() {
+  const g = $id('phos-heads');
+  g.innerHTML = '';
+  const cx=300, cy=242, rx=258, ry=208, N=42;
+  for (let i=0; i<N; i++) {
+    const a = (i/N)*Math.PI*2;
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', (cx+rx*Math.cos(a)).toFixed(1));
+    c.setAttribute('cy', (cy+ry*Math.sin(a)).toFixed(1));
+    c.setAttribute('r','3.8');
+    c.setAttribute('fill','#F59E0B');
+    c.setAttribute('opacity','0.55');
+    g.appendChild(c);
+  }
+}
+
+// ─── RENDER CARDS ────────────────────────────────────────────────────────────
+function renderCards() {
+  const grid = $id('o-grid');
+  grid.innerHTML = '';
+  state.displayOrder.forEach(id => {
+    const unit    = UNITS.find(u => u.id === id);
+    const placed  = state.placed.has(unit.id);
+    const selected= state.selected === unit.id;
+    const card = document.createElement('div');
+    card.className = 'o-card float-in' + (placed?' placed':'') + (selected?' selected':'');
+    card.style.setProperty('--cc', unit.color);
+    card.dataset.id = unit.id;
+    card.innerHTML = `<div class="o-icon">${unit.cardSVG}</div><div class="placed-mark">✓</div>`;
+    if (!placed) attachCardEvents(card, unit);
+    grid.appendChild(card);
+  });
+}
+
+// ─── DRAG ────────────────────────────────────────────────────────────────────
+let drag = { active:false, unit:null, ghost:null, card:null, moved:false, sx:0, sy:0 };
+
+function attachCardEvents(card, unit) {
+  card.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    drag = { active:true, unit, card, ghost:null, moved:false, sx:e.clientX, sy:e.clientY };
+    card.setPointerCapture(e.pointerId);
+  });
+
+  card.addEventListener('pointermove', e => {
+    if (!drag.active || drag.unit?.id !== unit.id) return;
+    if (Math.abs(e.clientX-drag.sx)>8 || Math.abs(e.clientY-drag.sy)>8) {
+      drag.moved = true;
+      if (!drag.ghost) {
+        drag.ghost = card.cloneNode(true);
+        drag.ghost.className = 'o-card ghost-card';
+        drag.ghost.style.setProperty('--cc', unit.color);
+        drag.ghost.style.width  = card.offsetWidth  + 'px';
+        drag.ghost.style.height = card.offsetHeight + 'px';
+        document.body.appendChild(drag.ghost);
+        card.style.opacity = '0.28';
+      }
+      drag.ghost.style.left = (e.clientX - card.offsetWidth /2) + 'px';
+      drag.ghost.style.top  = (e.clientY - card.offsetHeight/2) + 'px';
+      highlightZone(e.clientX, e.clientY);
+    }
+  });
+
+  card.addEventListener('pointerup', e => {
+    if (!drag.active || drag.unit?.id !== unit.id) return;
+    if (drag.moved && drag.ghost) {
+      drag.ghost.style.visibility = 'hidden';
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      drag.ghost.style.visibility = '';
+      const zone = el?.closest('.drop-zone');
+      if (zone && !zone.classList.contains('matched')) {
+        const zoneUnitId = zone.id.replace('zone-','');
+        attemptPlace(unit, zone, zoneUnitId, e.clientX, e.clientY);
+      }
+      cleanupDrag();
+    } else {
+      cleanupDrag();
+      handleCardClick(unit.id);
+    }
+    drag.active = false;
+  });
+
+  card.addEventListener('pointercancel', cleanupDrag);
+}
+
+function highlightZone(x, y) {
+  document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('drag-over'));
+  if (!drag.ghost) return;
+  drag.ghost.style.visibility = 'hidden';
+  const el = document.elementFromPoint(x, y);
+  drag.ghost.style.visibility = '';
+  el?.closest('.drop-zone:not(.matched)')?.classList.add('drag-over');
+}
+
+function cleanupDrag() {
+  drag.ghost?.remove(); drag.ghost = null;
+  if (drag.card) { drag.card.style.opacity = ''; drag.card = null; }
+  document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('drag-over'));
+  drag.unit = null; drag.moved = false;
+}
+
+// ─── CLICK-TO-SELECT ─────────────────────────────────────────────────────────
+function handleCardClick(unitId) {
+  state.selected = (state.selected === unitId) ? null : unitId;
+  renderCards();
+}
+
+function setupZoneClicks() {
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('click', () => {
+      if (zone.classList.contains('matched') || !state.selected) return;
+      const unit = UNITS.find(u => u.id === state.selected);
+      const zoneUnitId = zone.id.replace('zone-','');
+      if (unit) {
+        const r = zone.getBoundingClientRect();
+        attemptPlace(unit, zone, zoneUnitId, r.left+r.width/2, r.top+r.height/2);
+      }
+    });
+  });
+}
+
+// ─── PLACE LOGIC ─────────────────────────────────────────────────────────────
+function attemptPlace(unit, zone, zoneUnitId, dropX, dropY) {
+  if (zone.classList.contains('matched')) return;
+
+  if (unit.id === zoneUnitId) {
+    playTone('correct');
+    state.placed.add(unit.id);
+    state.selected = null;
+
+    zone.classList.remove('drag-over');
+    zone.classList.add('matched');
+    zone.style.borderColor = unit.color;
+    zone.style.background  = unit.color + '14';
+
+    const svg = zone.querySelector('.zone-placed');
+    svg.setAttribute('viewBox', unit.placedViewBox);
+    svg.setAttribute('fill','none');
+    svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    svg.innerHTML = unit.placedContent;
+
+    setTimeout(() => {
+      zone.classList.add(unit.idleClass);
+      burst(dropX, dropY, unit.color);
+    }, 80);
+
+    updateScores();
+    renderCards();
+    setTimeout(() => showToast(unit.fact), 360);
+
+    if (state.placed.size === UNITS.length) {
+      $id('cell-canvas').classList.add('cell-alive');
+      setTimeout(showEndScreen, 1600);
+    }
+  } else {
+    playTone('wrong');
+    state.mistakes++;
+    state.selected = null;
+    updateScores();
+    renderCards();
+    zone.classList.remove('drag-over');
+    zone.classList.add('shake');
+    setTimeout(() => zone.classList.remove('shake'), 440);
+  }
+}
+
+// ─── END SCREEN ──────────────────────────────────────────────────────────────
+function showEndScreen() {
+  playTone('complete');
+  const total = state.placed.size + state.mistakes;
+  const pct   = total > 0 ? Math.round(state.placed.size/total*100) : 100;
+  $id('e-placed').textContent = state.placed.size;
+  $id('e-err').textContent    = state.mistakes;
+  $id('e-acc').textContent    = pct + '%';
+  let rank,msg,icon;
+  if (state.mistakes===0)      { icon='🧬'; rank='Perfect Biologist!'; msg='Flawless. Every organelle in exactly the right place, first try. Your cell is textbook-perfect.'; }
+  else if (state.mistakes<=2)  { icon='🏆'; rank='Cell Master!';       msg='Excellent work. A couple of slip-ups but the cell is fully assembled and ready to function.'; }
+  else if (state.mistakes<=5)  { icon='⭐'; rank='Good Work!';         msg='Solid effort! Read the fun facts after each placement — they\'ll help lock in where everything lives.'; }
+  else                          { icon='🔬'; rank='Keep Practising!';   msg='Cells are complex — don\'t worry! Each organelle has one specific job. Study the shapes and try again.'; }
+  $id('end-icon').textContent = icon;
+  $id('e-rank').textContent   = rank;
+  $id('e-msg').textContent    = msg;
+  $id('end-screen').classList.add('show');
+}
+
+// ─── DIFFICULTY PICKER ───────────────────────────────────────────────────────
+function showDiffPicker() {
+  $id('end-screen').classList.remove('show');
+  resetZones();
+  dismissToast();
+  $id('diff-overlay').classList.remove('hidden');
+}
+
+function startGame(difficulty) {
+  state = {
+    placed:       new Set(),
+    mistakes:     0,
+    selected:     null,
+    difficulty,
+    displayOrder: shuffle(UNITS.map(u => u.id))
+  };
+
+  $id('diff-overlay').classList.add('hidden');
+  $id('cell-canvas').classList.remove('cell-alive');
+
+  document.body.classList.remove('mode-easy', 'mode-hard');
+  document.body.classList.add('mode-' + difficulty);
+
+  const badge = $id('diff-badge');
+  badge.className = `diff-badge ${difficulty}`;
+  badge.textContent = difficulty === 'easy' ? '🔷 Easy — change' : '🔺 Hard — change';
+  badge.classList.remove('hidden');
+
+  updateScores();
+  renderCards();
+}
+
+// ─── RESET ZONES ─────────────────────────────────────────────────────────────
+function resetZones() {
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    const keep = ['drop-zone'];
+    zone.className = keep.join(' ');
+    zone.style.borderColor = '';
+    zone.style.background  = '';
+    const svg = zone.querySelector('.zone-placed');
+    if (svg) svg.innerHTML = '';
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderPhospholipidHeads();
+setupZoneClicks();
+</script>
+</body>
+</html>
